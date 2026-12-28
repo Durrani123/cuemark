@@ -16,15 +16,20 @@ import { useExports } from './useExports.ts';
 import { usePlayer } from './usePlayer.ts';
 
 // Marking and trimming are undone with a click, so they run at once. Dropping work and saving files to the visitor's
-// disk wait for their yes.
+// disk wait for their yes. The three that only read or play are allowed by name: AI Connect lets the model contradict a
+// read only label, and a small model did, which put an approval card in front of reading the script.
 const APPROVAL: ApprovalPolicy = {
   mode: 'trust',
-  rules: [{ tool: 'remove_clips', effect: 'ask' }, { tool: 'export_clips', effect: 'ask' }],
+  rules: [
+    { tool: 'remove_clips', effect: 'ask' },
+    { tool: 'export_clips', effect: 'ask' },
+    { tool: /^(read_script|look_at_frames|play_clip)$/, effect: 'allow' },
+  ],
 };
 
 const SUGGESTIONS = [
   'Find the three best moments for social',
-  'Cut a vertical clip of the breakup',
+  'Cut the opening breakup as a vertical clip',
   'Is there a good shot with no dialogue?',
 ];
 

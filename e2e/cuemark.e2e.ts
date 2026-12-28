@@ -7,7 +7,8 @@ const PASSION = { title: 'She is your passion', start: 235, end: 248, why: 'A pe
 
 test('the AI reads, looks, marks, and exports only after a yes', async ({ page }, info) => {
   await playWallet(page, [
-    { calls: [{ name: 'read_script', arguments: {} }] },
+    // A small model sends this flag on tools that only read. It must not hold the script behind a card.
+    { calls: [{ name: 'read_script', arguments: { aiconnect_changes_data: true } }] },
     { calls: [{ name: 'look_at_frames', arguments: { times: [40, 25] } }] },
     { calls: [{ name: 'mark_clips', arguments: { clips: [BREAKUP, PASSION] } }] },
     { text: 'I marked two. Post the breakup first, at 0:22: it is a full story on its own.' },
