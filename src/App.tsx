@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
+import { ConnectButton } from '@tensorpass/aiconnect-react';
 import { openFiles, openSample } from './film/film.ts';
 import type { Film } from './film/film.ts';
 import { BenchView } from './ui/BenchView.tsx';
@@ -54,6 +55,8 @@ export function App() {
         <h1>Cuemark</h1>
         <p>{film?.title ?? ''}</p>
         {film && !film.id ? <button type="button" onClick={() => open(openSample)}>Back to the sample</button> : null}
+        {/* While free answers last the chat offers no sign in, so a visitor could not choose their own AI. */}
+        <ConnectButton className="top-connect" />
         <button type="button" onClick={() => picker.current?.click()}>Open your own film</button>
         <input ref={picker} type="file" multiple hidden accept="video/*,.mkv,.srt" aria-label="Your film"
           onChange={(event) => {

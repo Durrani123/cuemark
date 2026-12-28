@@ -40,13 +40,17 @@ a { color: inherit; }
 
 .page { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; padding: 0 20px; }
 
-.top { display: flex; align-items: baseline; gap: 16px; padding: 14px 0 12px; }
+.top { display: flex; align-items: center; gap: 16px; padding: 14px 0 12px; }
 .top h1 { font-size: 21px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 .top p { flex: 1; color: var(--faint); }
 .top button, .clip-actions button {
   border: 1px solid var(--edge); border-radius: 4px; padding: 5px 10px; font-size: 13px;
 }
 .top button:hover, .clip-actions button:hover:not(:disabled) { border-color: var(--faint); }
+
+.top .top-connect { border-radius: 4px; height: auto; gap: 7px; padding: 5px 10px; font: 400 13px/1.45 var(--sans);
+  background: none; color: inherit; border: 1px solid var(--edge); box-shadow: none; }
+.top .top-connect .aic-connect-mark { width: 15px; height: 15px; }
 
 .opening { place-self: center; color: var(--faint); }
 .problem { color: var(--alert); font-size: 14px; padding: 4px 0 8px; }

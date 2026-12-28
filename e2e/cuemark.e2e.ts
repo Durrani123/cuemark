@@ -97,3 +97,9 @@ test('opens the visitor\'s own video, with and without a script, and says why wh
   await page.getByRole('button', { name: 'Back to the sample' }).click();
   await expect(page.locator('.top')).toContainText('Tears of Steel');
 });
+
+test('a visitor can choose their own AI from the start', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.top').getByRole('button', { name: 'Connect your AI' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Sign in with OpenRouter');
+});
