@@ -1,5 +1,5 @@
-// The script on paper. Lines inside a clip are struck with the yellow pencil, and dragging or shift clicking over
-// lines marks a clip by hand, so the page works before any AI is connected.
+// The script. Lines inside a clip are highlighted, and clicking one line, then shift clicking another,
+// marks a clip by hand, so the page works before any AI is connected.
 
 import { useEffect, useRef, useState } from 'react';
 import type { Clip, ClipDraft } from '../clips/clips.ts';
@@ -19,7 +19,7 @@ export function Script({ lines, clips, time, onSeek, onMark }: ScriptProps) {
   const page = useRef<HTMLOListElement>(null);
   const current = lines.findLastIndex((line) => time >= line.start);
 
-  // Only the paper scrolls. scrollIntoView would move the whole page under the visitor.
+  // Only the script scrolls. scrollIntoView would move the whole page under the visitor.
   useEffect(() => {
     const row = page.current?.children[current] as HTMLElement | undefined;
     if (row && page.current && !page.current.matches(':hover, :focus-within')) {
@@ -36,6 +36,7 @@ export function Script({ lines, clips, time, onSeek, onMark }: ScriptProps) {
   if (lines.length === 0) {
     return (
       <section className="script" aria-label="Script">
+        <h2>Script</h2>
         <p className="script-empty">No script for this film. Open the video together with its .srt file to see its
           lines here. The AI can still look at the frames.</p>
       </section>
@@ -43,6 +44,7 @@ export function Script({ lines, clips, time, onSeek, onMark }: ScriptProps) {
   }
   return (
     <section className="script" aria-label="Script">
+      <h2>Script</h2>
       <ol ref={page}>
         {lines.map((line, index) => (
           <li key={line.start}>
@@ -66,12 +68,12 @@ export function Script({ lines, clips, time, onSeek, onMark }: ScriptProps) {
       <div className="script-foot">
         {range ? (
           <>
-            <button type="button" className="pencil" onClick={mark}>
+            <button type="button" className="cue" onClick={mark}>
               Mark {last > first ? `${last - first + 1} lines` : 'this line'}
             </button>
             <span>Shift click another line to extend</span>
           </>
-        ) : <span>Click a line to jump there</span>}
+        ) : <span>Click a line to jump there and mark it</span>}
       </div>
     </section>
   );

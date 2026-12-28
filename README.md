@@ -2,7 +2,7 @@
 
 Ask a film for its best moments. Your own AI reads the script, looks at the frames, marks the clips on the timeline, and cuts them to MP4.
 
-![Cuemark playing a vertical clip, with its lines marked in the script](docs/cuemark.jpg)
+![Cuemark playing a vertical clip, with three clips cued on the film strip](docs/cuemark.jpg)
 
 There is no server. The chat is [AI Connect](https://github.com/tensorpass/aiconnect), so answers run on the visitor's own ChatGPT, Claude or Gemini plan, and the tools it calls run in the page. The video never leaves the browser: the AI receives the script and the stills it asks to see.
 

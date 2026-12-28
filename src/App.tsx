@@ -6,6 +6,7 @@ import { ConnectButton } from '@tensorpass/aiconnect-react';
 import { openFiles, openSample } from './film/film.ts';
 import type { Film } from './film/film.ts';
 import { BenchView } from './ui/BenchView.tsx';
+import { Icon } from './ui/Icon.tsx';
 
 export function App() {
   const [film, setFilm] = useState<Film | null>(null);
@@ -52,12 +53,14 @@ export function App() {
   return (
     <div className="page" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
       <header className="top">
-        <h1>Cuemark</h1>
-        <p>{film?.title ?? ''}</p>
+        <h1><img src="./favicon.svg" alt="" width="30" height="30" />Cuemark</h1>
+        <p className="reel">{film?.title ?? ''}</p>
         {film && !film.id ? <button type="button" onClick={() => open(openSample)}>Back to the sample</button> : null}
         {/* While free answers last the chat offers no sign in, so a visitor could not choose their own AI. */}
         <ConnectButton className="top-connect" />
-        <button type="button" onClick={() => picker.current?.click()}>Open your own film</button>
+        <button type="button" className="own" onClick={() => picker.current?.click()}>
+          <Icon name="open" />Open your own film
+        </button>
         <input ref={picker} type="file" multiple hidden accept="video/*,.mkv,.srt" aria-label="Your film"
           onChange={(event) => {
             openOwn(event.target.files);

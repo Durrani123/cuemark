@@ -33,7 +33,7 @@ export function wrap(text: string, fits: (row: string) => boolean): string[] {
 
 function drawCaption(context: Context, text: string, width: number, height: number, vertical: boolean) {
   const size = Math.round(vertical ? width * 0.066 : height * 0.066);
-  context.font = `700 ${size}px "Archivo Variable", sans-serif`;
+  context.font = `700 ${size}px "Schibsted Grotesk Variable", sans-serif`;
   context.textAlign = 'center';
   context.lineJoin = 'round';
   context.lineWidth = size * 0.22;

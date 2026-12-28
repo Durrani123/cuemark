@@ -1,4 +1,4 @@
-// The film as a strip of its own frames, with the clips marked on it in yellow.
+// The film as a strip of its own frames, with the clips cued on it.
 
 import { useEffect, useRef } from 'react';
 import type { Clip } from '../clips/clips.ts';
@@ -58,15 +58,13 @@ export function Timeline({ film, clips, time, playing, onSeek, onPlay }: Timelin
         <canvas ref={strip} width={1800} height={112} aria-hidden="true" />
         <input type="range" className="scrub" aria-label="Position in the film" min={0} max={film.duration} step={0.1}
           value={time} aria-valuetext={timecode(time)} onChange={(event) => onSeek(Number(event.target.value))} />
-        <span className="playhead" style={{ left: at(time) }} aria-hidden="true" />
-      </div>
-      <div className="marks">
         {clips.map((clip) => (
           <button key={clip.id} type="button" className="mark" data-playing={playing === clip.id || undefined}
             style={{ left: at(clip.start), width: at(clip.end - clip.start) }} title={clip.title}
             aria-label={`Play ${clip.title}, ${timecode(clip.start)} to ${timecode(clip.end)}`}
             onClick={() => onPlay(clip)} />
         ))}
+        <span className="playhead" style={{ left: at(time) }} aria-hidden="true" />
       </div>
     </div>
   );

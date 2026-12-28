@@ -13,8 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.1",
-    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@tensorpass/aiconnect": "^0.1.27",
     "@tensorpass/aiconnect-react": "^0.1.27",
     "mediabunny": "^1.66.8",
