@@ -1,0 +1,145 @@
+/* A cutting room: a dark bench, a sheet of script, and one yellow pencil. Yellow only ever means "marked". */
+
+:root {
+  --bench: #1b1d1f;
+  --bench-raised: #24272a;
+  --edge: #393d41;
+  --paper: #f3efe4;
+  --paper-ink: #26241f;
+  --paper-faint: #6f6a5d;
+  --pencil: #f5c51b;
+  --ink: #ece9e2;
+  --faint: #a3a5a3;
+  --alert: #ff9a83;
+  --sans: 'Archivo Variable', sans-serif;
+  --script: 'Courier Prime', monospace;
+}
+
+[data-aic-theme] {
+  --aic-font: var(--sans);
+  --aic-surface: var(--bench-raised);
+  --aic-ground: var(--bench);
+  --aic-ink: var(--ink);
+  --aic-muted: var(--faint);
+  --aic-border: var(--edge);
+  --aic-accent: var(--ink);
+  --aic-accent-ink: var(--bench);
+  --aic-radius: 6px;
+  --aic-inline-height: 100%;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bench); color-scheme: dark; }
+body { margin: 0; color: var(--ink); font: 400 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.5; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
+
+.page { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; padding: 0 20px; }
+
+.top { display: flex; align-items: baseline; gap: 16px; padding: 14px 0 12px; }
+.top h1 { font-size: 21px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
+.top p { flex: 1; color: var(--faint); }
+.top button, .clip-actions button {
+  border: 1px solid var(--edge); border-radius: 4px; padding: 5px 10px; font-size: 13px;
+}
+.top button:hover, .clip-actions button:hover:not(:disabled) { border-color: var(--faint); }
+
+.opening { place-self: center; color: var(--faint); }
+.problem { color: var(--alert); font-size: 14px; padding: 4px 0 8px; }
+
+.bench {
+  display: grid; gap: 16px; min-height: 0; height: calc(100dvh - 100px);
+  grid-template: 'picture picture editor' auto 'clips script editor' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) 372px;
+}
+.picture { grid-area: picture; }
+.script { grid-area: script; }
+.clips { grid-area: clips; }
+.editor { grid-area: editor; min-height: 0; }
+
+.picture { background: #000; border-radius: 4px; }
+/* As wide as the bench, unless that would make it taller than half the window. */
+.screen { --tallest: 50dvh; position: relative; overflow: hidden; margin: 0 auto; aspect-ratio: var(--aspect);
+  width: min(100%, var(--tallest) * var(--aspect)); }
+.screen video { display: block; width: 100%; height: 100%; }
+/* What a vertical export leaves out is dimmed, so the kept part reads at a glance. */
+.crop { position: absolute; inset-block: 0; container-type: size; box-shadow: 0 0 0 100vw rgba(10, 11, 12, 0.72);
+  pointer-events: none; transition: left 0.25s, width 0.25s; }
+/* The same sizes and places as the captions render.ts burns in. */
+.caption { position: absolute; inset: auto 7% 5cqh; text-align: center; font-weight: 700; line-height: 1.2;
+  font-size: 6.6cqh; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000, 0 1px 8px #000; }
+.crop[data-shape='vertical'] .caption { bottom: 18cqh; font-size: 6.6cqw; }
+
+.strip { position: relative; height: 52px; }
+.strip canvas { display: block; width: 100%; height: 100%; opacity: 0.8; }
+.scrub { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.strip:has(.scrub:focus-visible) { outline: 2px solid var(--pencil); outline-offset: 2px; }
+.playhead { position: absolute; inset-block: 0; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.marks { position: relative; height: 18px; overflow: hidden; }
+.mark { position: absolute; top: 4px; height: 10px; min-width: 5px; background: var(--pencil); border-radius: 2px;
+  transform-origin: left; animation: draw 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mark:hover, .mark[data-playing] { top: 1px; height: 16px; }
+@keyframes draw { from { transform: scaleX(0); } }
+
+.script { background: var(--paper); color: var(--paper-ink); border-radius: 3px; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden; }
+.script ol { position: relative; overflow-y: auto; flex: 1; padding: 14px 0; scrollbar-color: #bdb6a4 transparent; }
+.line { display: grid; grid-template-columns: 58px 1fr; width: 100%; text-align: left; padding: 3px 18px 3px 0;
+  font: 400 15px/1.4 var(--script); }
+.line:focus-visible { outline-color: var(--paper-ink); outline-offset: -2px; }
+.line-time { color: var(--paper-faint); text-align: right; padding-right: 14px; font-variant-numeric: tabular-nums; }
+.line-text { justify-self: start; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 3px; }
+.line:hover .line-text { text-decoration: underline; text-underline-offset: 3px; }
+.line[data-marked] .line-text { background: color-mix(in srgb, var(--pencil) 72%, transparent); }
+.line[aria-current] { font-weight: 700; }
+.line[aria-current] .line-time { color: var(--paper-ink); }
+.line[data-chosen] .line-text { box-shadow: 0 0 0 1.5px var(--paper-ink); }
+.script-foot { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 14px; font-size: 13px;
+  color: var(--paper-faint); border-top: 1px solid #dcd6c6; }
+.script-empty { padding: 20px; font-family: var(--script); }
+.pencil { background: var(--pencil); color: #1f1a05; border-radius: 4px; padding: 5px 12px; font-weight: 650; }
+
+.clips { min-height: 0; overflow-y: auto; scrollbar-color: var(--edge) transparent; }
+.clips header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px;
+  position: sticky; top: 0; background: var(--bench); z-index: 1; }
+.clips h2 { font-size: 15px; font-weight: 700; }
+.clips label { font-size: 13px; color: var(--faint); display: flex; gap: 6px; align-items: center; }
+.clips input { accent-color: var(--pencil); }
+.clips-empty { color: var(--faint); max-width: 34ch; }
+.clip { position: relative; padding: 10px 0 12px 14px; border-top: 1px solid var(--edge); }
+.clip::before { content: ''; position: absolute; left: 0; inset-block: 12px; width: 4px; border-radius: 2px;
+  background: var(--pencil); opacity: 0.45; }
+.clip[data-playing]::before { opacity: 1; }
+.clip-main { display: grid; gap: 2px; text-align: left; width: 100%; }
+.clip-main:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.clip-time { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+.clip-time i { font-style: normal; margin-left: 8px; }
+.clip-why { font-size: 14px; color: #cfccc4; }
+.clip-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.shape { display: inline-block; border: 1.5px solid currentColor; border-radius: 1.5px; margin-right: 6px; }
+.shape.wide { width: 14px; height: 8px; vertical-align: 0; }
+.shape.vertical { width: 8px; height: 13px; vertical-align: -2px; }
+.clip-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pencil);
+  transform-origin: left; }
+.approval-clips { font-weight: 600; }
+
+.foot { display: flex; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap; padding: 10px 0 12px;
+  font-size: 12.5px; color: var(--faint); }
+
+@media (max-width: 1080px) {
+  .page { padding: 0 14px; }
+  .bench { height: auto; grid-template: 'picture' auto 'editor' 560px 'clips' auto 'script' 420px / minmax(0, 1fr); }
+  .screen { --tallest: 70dvh; }
+  .clips { overflow: visible; }
+}
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; gap: 4px 12px; }
+  .strip { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark { animation: none; }
+  .crop { transition: none; }
+}
