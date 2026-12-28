@@ -6,7 +6,8 @@
 import type { ToolCallOptions, ToolDefinition, ToolResultPart, ToolSource } from '@tensorpass/aiconnect';
 import type { Clip, ClipDraft } from './clips/clips.ts';
 import type { ClipStore } from './clips/clipStore.ts';
-import { linesOf } from './clips/clips.ts';
+import { linesOf, quietStretches } from './clips/clips.ts';
+import type { Film } from './film/film.ts';
 import { framesAt, jpegUrl } from './film/frames.ts';
 import { tenths, timecode } from './film/time.ts';
 
@@ -42,8 +43,8 @@ const object = (properties: Args, required: string[] = []) =>
 const DEFINITIONS: ToolDefinition[] = [
   {
     name: 'read_script',
-    description: 'Reads the film\'s spoken lines with their times in seconds, and the clips already marked. '
-      + 'Read it before you mark anything.',
+    description: 'Reads the film\'s spoken lines with their times in seconds and on the clock, and the clips '
+      + 'already marked. Read it before you mark anything.',
     annotations: { readOnlyHint: true },
     inputSchema: object({ from: seconds('Leave out to read from the start.'), to: seconds('Leave out for the end.') }),
   },
@@ -105,10 +106,23 @@ const isText = (value: unknown): value is string => typeof value === 'string';
 const isTime = (value: unknown): value is number => typeof value === 'number' && value >= 0;
 const isDraft = (value: unknown): value is ClipDraft => typeof value === 'object' && value !== null;
 
+// Every time goes out in both forms. Left to turn 131 seconds into a clock time, a small model wrote 1:31.
+const bothTimes = (time: number) => `${tenths(time)} (${timecode(time)})`;
+
 const described = (clip: Clip) => ({
-  id: clip.id, title: clip.title, start: clip.start, end: clip.end, at: timecode(clip.start),
+  id: clip.id, title: clip.title, start: clip.start, end: clip.end,
+  clock: `${timecode(clip.start)} to ${timecode(clip.end)}`,
   seconds: tenths(clip.end - clip.start), shape: clip.shape, ...(clip.shape === 'vertical' && { focus: clip.focus }),
 });
+
+// The model behind a free TensorPass account reads no images, and told only that, it stopped to ask the visitor where
+// the actors stood. It gets what the page does know, and the visitor aims the crop.
+function blindAdvice(film: Film): string {
+  const quiet = quietStretches(film).map((gap) => `${bothTimes(gap.start)} to ${bothTimes(gap.end)}`);
+  return 'The model answering now reads no images, so mark from the script without asking. For a vertical clip, leave '
+    + 'focus out and tell the visitor to play it and move the Crop slider. For a scene with no words, choose from '
+    + `these stretches without speech and say you have not seen it: ${quiet.join(', ') || 'none'}.`;
+}
 
 export function createTools({ clips, play, exportClips }: Bench): ToolSource {
   const { film } = clips;
@@ -119,7 +133,8 @@ export function createTools({ clips, play, exportClips }: Bench): ToolSource {
       return JSON.stringify({
         film: film.title,
         duration: tenths(film.duration),
-        lines: linesOf(film.lines, range).map((line) => `${tenths(line.start)}-${tenths(line.end)} ${line.text}`),
+        lines: linesOf(film.lines, range)
+          .map((line) => `${bothTimes(line.start)} to ${tenths(line.end)}: ${line.text}`),
         ...(film.lines.length === 0 && { note: 'This film has no subtitles. Look at its frames instead.' }),
         clips: clips.list().map(described),
       });
@@ -131,11 +146,11 @@ export function createTools({ clips, play, exportClips }: Bench): ToolSource {
         throw new RangeError(`Ask for ${MOST_FRAMES} times at most, each under ${tenths(film.duration)} seconds.`);
       }
       if (!images) {
-        return 'The model answering now reads no images. Work from the script, and tell the visitor you cannot see.';
+        return blindAdvice(film);
       }
       const parts: ToolResultPart[] = [];
       for await (const { time, canvas } of framesAt(film, [...times].sort((a, b) => a - b), FRAME_WIDTH)) {
-        parts.push({ type: 'text', text: `The frame at ${tenths(time)} seconds:` });
+        parts.push({ type: 'text', text: `The frame at ${bothTimes(time)}:` });
         parts.push({ type: 'image', url: await jpegUrl(canvas) });
       }
       return parts;
@@ -191,6 +206,7 @@ Read the script before you choose. Choose moments that make sense to someone who
 a turn, a joke with its setup. 8 to 40 seconds is a good length unless the visitor asks for another. When a moment has \
 no words, or a clip is vertical, look at frames across it before you cut.
 
-Mark clips with the tools rather than describing them. Then answer in two or three short sentences: say which moment \
-you would post first and why. Give times as minutes and seconds, such as 5:47, and call clips by title, never by id. \
-Do not list every clip again, since the page shows them. Never invent a line of dialogue.`;
+Mark clips with the tools before you write anything. Then answer in two or three short sentences: say which moment \
+you would post first and why. Copy clock times, such as 5:47, from the tool results rather than working them out, and \
+call clips by title, never by id. Do not list every clip again, since the page shows them. Never invent a line of \
+dialogue.`;

@@ -36,7 +36,7 @@ Four decisions worth knowing:
 
 1. **Tools in the page, no MCP server.** They act on what the visitor is looking at, and `ToolSource` takes any object with `listTools` and `callTool`.
 2. **A cut never lands inside a spoken line.** Models pick rough times. `snap` moves a cut to the edge of the line, and the tool's result tells the model where it landed.
-3. **The AI can see.** `look_at_frames` returns images in the tool result, so it can find a scene with no dialogue and aim a vertical crop. A model that reads no images is told so.
+3. **The AI can see.** `look_at_frames` returns images in the tool result, so it can find a scene with no dialogue and aim a vertical crop. A model that reads no images gets the stretches without speech instead, and the visitor aims the crop with a slider.
 4. **Marking runs at once, saving asks.** A mark is undone with a click. Removing clips and downloading files wait on an approval card.
 
 ## Limits

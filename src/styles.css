@@ -122,6 +122,8 @@ a { color: inherit; }
 .clip-time { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; }
 .clip-time i { font-style: normal; margin-left: 8px; }
 .clip-why { font-size: 14px; color: #cfccc4; }
+.clip-crop { display: flex; align-items: center; gap: 10px; padding-top: 8px; color: var(--faint); font-size: 13px; }
+.clip-crop input { flex: 0 1 200px; }
 .clip-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
 .shape { display: inline-block; border: 1.5px solid currentColor; border-radius: 1.5px; margin-right: 6px; }
 .shape.wide { width: 14px; height: 8px; vertical-align: 0; }

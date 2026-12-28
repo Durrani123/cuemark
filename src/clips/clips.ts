@@ -70,6 +70,14 @@ export function cut(film: Bench, draft: ClipDraft, id: string): Clip {
 export const linesOf = (lines: Line[], { start, end }: Pick<Clip, 'start' | 'end'>): Line[] =>
   lines.filter((line) => line.end > start && line.start < end);
 
+// Where nobody speaks for long enough to cut a clip from.
+export function quietStretches({ duration, lines }: Bench, shortest = 8): Pick<Clip, 'start' | 'end'>[] {
+  const starts = [0, ...lines.map((line) => line.end)];
+  const ends = [...lines.map((line) => line.start), duration];
+  return starts.map((start, index) => ({ start, end: ends[index]! }))
+    .filter(({ start, end }) => end - start >= shortest);
+}
+
 // The part of the frame a clip keeps, in pixels of the film. Encoders take even sizes.
 export function cropOf({ width, height }: Pick<Film, 'width' | 'height'>, clip: Pick<Clip, 'shape' | 'focus'>) {
   if (clip.shape === 'wide') {

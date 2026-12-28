@@ -91,6 +91,7 @@ export function BenchView({ film }: { film: Film }) {
               <ClipCard key={clip.id} clip={clip} playing={playing?.id === clip.id} progress={progress[clip.id]}
                 busy={busy} onPlay={() => play(clip)}
                 onShape={() => store.edit(clip.id, { shape: clip.shape === 'wide' ? 'vertical' : 'wide' })}
+                onFocus={(focus) => store.edit(clip.id, { focus })}
                 onExport={() => void attempt(() => exportClips([clip], { captions }))}
                 onRemove={() => store.remove([clip.id])} />
             ))}

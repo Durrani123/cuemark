@@ -10,11 +10,14 @@ interface ClipCardProps {
   busy: boolean;
   onPlay: () => void;
   onShape: () => void;
+  onFocus: (focus: number) => void;
   onExport: () => void;
   onRemove: () => void;
 }
 
-export function ClipCard({ clip, playing, progress, busy, onPlay, onShape, onExport, onRemove }: ClipCardProps) {
+export function ClipCard(
+  { clip, playing, progress, busy, onPlay, onShape, onFocus, onExport, onRemove }: ClipCardProps,
+) {
   const rendering = progress !== undefined;
   return (
     <li className="clip" data-playing={playing || undefined}>
@@ -33,6 +36,12 @@ export function ClipCard({ clip, playing, progress, busy, onPlay, onShape, onExp
         </button>
         <button type="button" onClick={onRemove} disabled={rendering} aria-label={`Remove ${clip.title}`}>Remove</button>
       </div>
+      {playing && clip.shape === 'vertical' ? (
+        <label className="clip-crop">Crop
+          <input type="range" min="0" max="1" step="0.01" value={clip.focus} disabled={rendering}
+            onChange={(event) => onFocus(Number(event.target.value))} />
+        </label>
+      ) : null}
       {rendering ? <span className="clip-progress" style={{ transform: `scaleX(${progress})` }} /> : null}
     </li>
   );

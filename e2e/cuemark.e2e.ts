@@ -24,6 +24,11 @@ test('the AI reads, looks, marks, and exports only after a yes', async ({ page }
   // 24 falls inside the first line, which starts at 23.
   await expect(page.locator('.clip').first()).toContainText('0:22 to 0:45');
   await expect(page.locator('.line[data-marked]').first()).toContainText('You\'re a jerk, Thom.');
+  await page.getByRole('button', { name: 'Play You\'re a jerk, Thom', exact: true }).click();
+  const left = () => page.locator('.crop').evaluate((crop: HTMLElement) => parseFloat(crop.style.left));
+  const before = await left();
+  await page.getByRole('slider', { name: 'Crop' }).press('End');
+  expect(await left()).toBeGreaterThan(before);
   const looked = (await sentMessages(page, 2)).at(-1)!.content;
   expect(Array.isArray(looked) && looked.filter((part) => part.type === 'image')).toHaveLength(2);
   await page.screenshot({ path: info.outputPath('marked.png') });

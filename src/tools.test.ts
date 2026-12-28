@@ -30,8 +30,8 @@ test('read_script gives the lines of a range and the clips already marked', asyn
   const { call, clips } = bench();
   clips.add([{ start: 9, end: 13, title: 'First' }]);
   const script = await call('read_script', { from: 20 });
-  expect(script.lines).toEqual(['30-33 Two.']);
-  expect(script.clips).toMatchObject([{ id: 'c1', title: 'First', at: '0:09' }]);
+  expect(script.lines).toEqual(['30 (0:30) to 33: Two.']);
+  expect(script.clips).toMatchObject([{ id: 'c1', title: 'First', clock: '0:09 to 0:13' }]);
 });
 
 test('mark_clips tells the model where its cuts landed', async () => {
@@ -55,6 +55,8 @@ test('a wrong id names the ones that exist', async () => {
 test('a model that reads no images is told to work from the script', async () => {
   const { tools } = bench();
   expect(await tools.callTool('look_at_frames', { times: [5] }, { images: false })).toMatch('reads no images');
+  const blind = await tools.callTool('look_at_frames', { times: [5] }, { images: false });
+  expect(blind).toMatch('12 (0:12) to 30 (0:30)');
 });
 
 test('clips survive a reload and ids are never given twice', () => {
